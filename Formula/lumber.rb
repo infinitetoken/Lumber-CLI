@@ -1,8 +1,8 @@
 class Lumber < Formula
   desc "Read end-to-end encrypted Lumber logs in the terminal and from AI agents (MCP)"
   homepage "https://lumber.infinitetoken.com/docs/cli"
-  url "https://registry.npmjs.org/@infinitetoken/lumber-cli/-/lumber-cli-0.4.0.tgz"
-  sha256 "34ef244770585f437426844378575750639f45ec2701e7933b464768b18c6f7c"
+  url "https://registry.npmjs.org/@infinitetoken/lumber-cli/-/lumber-cli-0.5.0.tgz"
+  sha256 "cca0cb911653d315f4c06c96000834e5e53dca9ab9a024028948d7903451935f"
   license "MIT"
 
   depends_on "node"
