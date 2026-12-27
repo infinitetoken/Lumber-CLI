@@ -1,17 +1,17 @@
 {
-    "version": "0.5.0",
+    "version": "0.5.1",
     "description": "Read your Lumber logs from the terminal and from AI agents over MCP, decrypted on your computer",
     "homepage": "https://lumber.infinitetoken.com/docs/cli",
     "license": "MIT",
     "notes": "Sign in and link this computer with: lumber login",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/infinitetoken/Lumber-CLI/releases/download/v0.5.0/lumber-0.5.0-windows-x64.zip",
-            "hash": "02da02796739462a2a0f2fd8b091a36c0651f106a9e0a8e961bbb556ce5fb0b5"
+            "url": "https://github.com/infinitetoken/Lumber-CLI/releases/download/v0.5.1/lumber-0.5.1-windows-x64.zip",
+            "hash": "b3a446886d306c5ea16462d3962b677d3f30b7fea8064b23a6ad43fdfcbc9767"
         },
         "arm64": {
-            "url": "https://github.com/infinitetoken/Lumber-CLI/releases/download/v0.5.0/lumber-0.5.0-windows-arm64.zip",
-            "hash": "4b5557730a6c471f7840b28adceb4bcc310dcdee337bb874447b237737c42a45"
+            "url": "https://github.com/infinitetoken/Lumber-CLI/releases/download/v0.5.1/lumber-0.5.1-windows-arm64.zip",
+            "hash": "f1968168407a01fc357266070449f13a5fffeddc4831f9275d8945b9d0476ce2"
         }
     },
     "bin": "lumber.exe",
