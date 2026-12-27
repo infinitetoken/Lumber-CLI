@@ -39,16 +39,22 @@ export type Log = {
   locked?: true
 }
 
+// A payload is whatever its plugin encrypted, which the server can't check: a caller can log an object as its message or a
+// number as its request id. Searching and printing need text, so anything else is read as its JSON, and a missing one as ''.
+const asText = (value: unknown): string => (typeof value === 'string' ? value : value == null ? '' : JSON.stringify(value))
+
 export const readLog = (record: LogRecord, app: App | undefined): Log => {
   const log: Log = { id: record.id, app: app?.name ?? record.appId, appId: record.appId, level: logLevelToName[record.level] ?? 'info', time: record.createdAt, message: null }
   if (!app?.key) return { ...log, locked: true }
   try {
     const payload = JSON.parse(decryptWire(record.encrypted, app.key)) as LogPayload
+    const requestId = asText(payload.requestId)
+    const traceId = asText(payload.traceId)
     return {
       ...log,
-      message: payload.message,
-      ...(payload.requestId ? { requestId: payload.requestId } : {}),
-      ...(payload.traceId ? { traceId: payload.traceId } : {}),
+      message: asText(payload.message),
+      ...(requestId ? { requestId } : {}),
+      ...(traceId ? { traceId } : {}),
       ...(payload.context && Object.keys(payload.context).length ? { context: payload.context } : {}),
       ...(payload.metadata && Object.keys(payload.metadata).length ? { metadata: payload.metadata } : {})
     }

@@ -1,9 +1,20 @@
+import { createCipheriv, randomBytes } from 'node:crypto'
+
 import type { App } from '../apps'
 import { UsageError } from '../errors'
+import { formatLog } from '../format'
 import { logsSince, matchesText, parseLevels, readLog, searchLogs } from '../logs'
 import { APP_KEY, fakeClient, logRecord, page } from './fixtures'
 
 const app: App = { id: 'app-1', name: 'Lumber-Test', color: '#8B5CF6', retentionDays: null, logsCappedUntil: null, logsStoppedUntil: null, key: APP_KEY }
+
+// A log of any plaintext, sealed as a plugin seals it: AES-256-GCM, its tag before the ciphertext
+const sealed = (plaintext: unknown) => {
+  const nonce = randomBytes(12)
+  const cipher = createCipheriv('aes-256-gcm', Buffer.from(APP_KEY, 'base64'), nonce)
+  const ciphertext = Buffer.concat([cipher.update(JSON.stringify(plaintext)), cipher.final()])
+  return logRecord('a', '2026-10-29T10:00:00.000Z', { encrypted: { nonce: nonce.toString('base64'), payload: Buffer.concat([cipher.getAuthTag(), ciphertext]).toString('base64'), keyVersion: 1 } })
+}
 
 describe('parseLevels', () => {
   it('reads one level as it and those above it', () => {
@@ -41,6 +52,24 @@ describe('readLog', () => {
 
   it('marks a log locked without its key', () => {
     expect(readLog(logRecord('a', '2026-10-29T10:00:00.000Z'), { ...app, key: null })).toEqual(expect.objectContaining({ message: null, locked: true }))
+  })
+})
+
+// A plugin can send anything as its message or ids, and both a search and printing need text
+describe("a log whose message or ids aren't text", () => {
+  it('is read as their JSON, found by a search and printed', () => {
+    const log = readLog(sealed({ message: { code: 'E42' }, requestId: 42, traceId: { span: 'a1' } }), app)
+    expect(log).toEqual(expect.objectContaining({ message: '{"code":"E42"}', requestId: '42', traceId: '{"span":"a1"}' }))
+    expect(matchesText(log, 'e42')).toBe(true)
+    expect(matchesText(log, 'refund')).toBe(false)
+    expect(formatLog(log)).toContain('{"code":"E42"}')
+  })
+
+  it('has an empty message when it was sent with none, and is not locked', () => {
+    const log = readLog(sealed({ requestId: null }), app)
+    expect(log.message).toBe('')
+    expect(log).not.toHaveProperty('requestId')
+    expect(log).not.toHaveProperty('locked')
   })
 })
 
